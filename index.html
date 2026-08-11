@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>AI Document Q&A Assistant</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/style.css"
+    >
+
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <div class="logo">
+            📄
+        </div>
+
+        <div class="header-text">
+
+            <h1>
+                AI Document Q&A
+            </h1>
+
+            <p>
+                Upload a document and ask questions about its content.
+            </p>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN -->
+
+    <main>
+
+        <!-- UPLOAD CARD -->
+
+        <section class="card upload-card">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="step">
+                        STEP 1
+                    </span>
+
+                    <h2>
+                        Upload Your Document
+                    </h2>
+
+                    <p>
+                        Upload a TXT document for the AI to analyze.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- DROP ZONE -->
+
+            <div
+                id="dropZone"
+                class="drop-zone"
+            >
+
+                <div class="upload-icon">
+                    📤
+                </div>
+
+                <h3>
+                    Drop your document here
+                </h3>
+
+                <p>
+                    or click the button below to browse
+                </p>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    accept=".txt"
+                    hidden
+                >
+
+                <button
+                    id="browseBtn"
+                    class="browse-btn"
+                    type="button"
+                >
+                    Choose TXT File
+                </button>
+
+                <small>
+                    Supported format: .txt
+                </small>
+
+            </div>
+
+
+            <!-- FILE INFORMATION -->
+
+            <div
+                id="fileInfo"
+                class="file-info hidden"
+            >
+
+                <div class="file-icon">
+                    📄
+                </div>
+
+                <div class="file-details">
+
+                    <strong id="fileName">
+                        Document.txt
+                    </strong>
+
+                    <span id="fileSize">
+                        0 characters
+                    </span>
+
+                </div>
+
+                <button
+                    id="removeFileBtn"
+                    class="remove-btn"
+                    type="button"
+                >
+                    ✕
+                </button>
+
+            </div>
+
+
+            <!-- UPLOAD BUTTON -->
+
+            <button
+                id="uploadBtn"
+                class="primary-btn"
+                type="button"
+                disabled
+            >
+                📤 Upload Document
+            </button>
+
+
+            <!-- UPLOAD STATUS -->
+
+            <div
+                id="uploadStatus"
+                class="status hidden"
+            ></div>
+
+        </section>
+
+
+        <!-- QUESTION CARD -->
+
+        <section
+            id="questionSection"
+            class="card question-card disabled-section"
+        >
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="step">
+                        STEP 2
+                    </span>
+
+                    <h2>
+                        Ask a Question
+                    </h2>
+
+                    <p>
+                        Ask anything related to the uploaded document.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="document-badge">
+
+                <span>
+                    📄
+                </span>
+
+                <span id="activeDocument">
+                    No document uploaded
+                </span>
+
+                <span class="active-dot"></span>
+
+            </div>
+
+
+            <div class="question-area">
+
+                <label for="questionInput">
+                    Your Question
+                </label>
+
+                <textarea
+                    id="questionInput"
+                    maxlength="3000"
+                    placeholder="Example: What are the main points discussed in this document?"
+                    disabled
+                ></textarea>
+
+                <div class="question-footer">
+
+                    <span>
+                        Ask questions based only on your document.
+                    </span>
+
+                    <span id="questionCount">
+                        0 / 3000
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- QUICK QUESTIONS -->
+
+            <div class="quick-questions">
+
+                <p>
+                    💡 Try asking:
+                </p>
+
+                <div class="quick-buttons">
+
+                    <button
+                        class="quick-btn"
+                        data-question="What are the main points of this document?"
+                        type="button"
+                    >
+                        Main points
+                    </button>
+
+                    <button
+                        class="quick-btn"
+                        data-question="Can you summarize this document?"
+                        type="button"
+                    >
+                        Summarize
+                    </button>
+
+                    <button
+                        class="quick-btn"
+                        data-question="What are the most important facts mentioned in the document?"
+                        type="button"
+                    >
+                        Important facts
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <button
+                id="askBtn"
+                class="primary-btn"
+                type="button"
+                disabled
+            >
+                🤖 Ask AI
+            </button>
+
+        </section>
+
+
+        <!-- LOADING -->
+
+        <div
+            id="loading"
+            class="loading hidden"
+        >
+
+            <div class="spinner"></div>
+
+            <strong>
+                AI is analyzing your document...
+            </strong>
+
+            <span>
+                This may take a few seconds.
+            </span>
+
+        </div>
+
+
+        <!-- ERROR -->
+
+        <div
+            id="errorBox"
+            class="error-box hidden"
+        ></div>
+
+
+        <!-- ANSWER -->
+
+        <section
+            id="answerSection"
+            class="card answer-section hidden"
+        >
+
+            <div class="answer-header">
+
+                <div>
+
+                    <span class="ai-label">
+                        AI RESPONSE
+                    </span>
+
+                    <h2>
+                        Answer
+                    </h2>
+
+                </div>
+
+                <span
+                    id="confidenceBadge"
+                    class="confidence"
+                >
+                    High Confidence
+                </span>
+
+            </div>
+
+
+            <!-- QUESTION DISPLAY -->
+
+            <div class="question-display">
+
+                <span>
+                    ❓
+                </span>
+
+                <p id="displayQuestion"></p>
+
+            </div>
+
+
+            <!-- ANSWER -->
+
+            <div class="answer-box">
+
+                <div class="answer-icon">
+                    🤖
+                </div>
+
+                <div>
+
+                    <h3>
+                        AI Answer
+                    </h3>
+
+                    <p id="answerText"></p>
+
+                </div>
+
+            </div>
+
+
+            <!-- EVIDENCE -->
+
+            <div class="evidence-box">
+
+                <div class="evidence-title">
+
+                    <span>
+                        📌
+                    </span>
+
+                    <strong>
+                        Supporting Evidence
+                    </strong>
+
+                </div>
+
+                <p id="evidenceText"></p>
+
+            </div>
+
+
+            <!-- ACTIONS -->
+
+            <div class="answer-actions">
+
+                <button
+                    id="copyAnswerBtn"
+                    class="secondary-btn"
+                    type="button"
+                >
+                    📋 Copy Answer
+                </button>
+
+                <button
+                    id="askAnotherBtn"
+                    class="primary-btn small-btn"
+                    type="button"
+                >
+                    💬 Ask Another Question
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- CLEAR -->
+
+        <button
+            id="clearBtn"
+            class="clear-all-btn"
+            type="button"
+        >
+            🗑️ Clear Document & Start Over
+        </button>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        <p>
+            🤖 Powered by Python • FastAPI • OpenRouter • Anthropic Claude
+        </p>
+
+        <p>
+            Day 14 — 30 Days AI Project Challenge
+        </p>
+
+    </footer>
+
+</div>
+
+
+<script src="/static/script.js"></script>
+
+</body>
+
+</html>
